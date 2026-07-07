@@ -206,6 +206,7 @@ export default function Transportes() {
               peso={PESOS_ITENS[key]}
               value={carga[key]}
               onChange={v => updateCarga(key, v)}
+              max={9999}
             />
           ))}
 

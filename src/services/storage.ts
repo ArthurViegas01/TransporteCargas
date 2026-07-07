@@ -50,8 +50,16 @@ export function exportarCSV(transportes: Transporte[]): void {
     t.totalVeiculos,
   ]);
 
+  // DELY-007: escapa o CSV. Neutraliza prefixos de fórmula (= + - @ tab/CR) para
+  // evitar CSV injection ao abrir no Excel/LibreOffice e escapa aspas internas.
+  const escapeCsv = (v: string | number): string => {
+    const s = String(v);
+    const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+    return `"${safe.replace(/"/g, '""')}"`;
+  };
+
   const csv = [cabecalho, ...linhas]
-    .map(row => row.map(v => `"${v}"`).join(';'))
+    .map(row => row.map(escapeCsv).join(';'))
     .join('\n');
 
   const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });

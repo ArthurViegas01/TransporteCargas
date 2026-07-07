@@ -24,10 +24,19 @@ export function totalItens(carga: ItemCarga): number {
  *  > 8 000     → 1 grande (10 000 kg por grande)
  */
 export function alocarCaminhoes(pesoKg: number): AlocacaoCaminhoes {
-  let peso = pesoKg;
+  // MISS-001: blinda contra valores não finitos e absurdos. Um peso Infinity
+  // (parseInt de string com ~310 dígitos) tornaria o laço infinito, e um peso
+  // finito enorme geraria bilhões de iterações travando a aba. Resolvemos o
+  // "acima de 8 000" em aritmética direta em vez de iterar.
+  let peso = Number.isFinite(pesoKg) ? Math.max(0, pesoKg) : 0;
   let pequenos = 0;
   let medios = 0;
   let grandes = 0;
+
+  if (peso > 10000) {
+    grandes = Math.floor(peso / 10000);
+    peso -= grandes * 10000;
+  }
 
   while (peso > 0) {
     if (peso <= 1000) {
