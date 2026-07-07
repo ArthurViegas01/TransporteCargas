@@ -1,9 +1,23 @@
 [build]
-  command = "npm run build"
+  # DELY-002: npm ci instala exatamente o que está no package-lock.json e falha
+  # se o lockfile divergir do package.json (build reprodutível e auditável).
+  command = "npm ci && npm run build"
   publish = "dist"
 
 [build.environment]
   NODE_VERSION = "20"
+
+# DELY-001: security headers. A única dependência externa em runtime é o Google
+# Fonts (index.html), refletida em style-src/font-src abaixo.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'"
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Strict-Transport-Security = "max-age=31536000"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
 
 [[redirects]]
   from = "/*"
