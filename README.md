@@ -1,70 +1,39 @@
-# Getting Started with Create React App
+# Dely
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Freight cost and fleet-allocation calculator for cargo transport between Brazilian state capitals. Built as an academic exercise and kept as a portfolio piece.
 
-## Available Scripts
+React 18 + TypeScript SPA, 100% client-side, deployed on Netlify. There is no backend: results are computed in the browser and the history is persisted in `localStorage`.
 
-In the project directory, you can run:
+## What it does
 
-### `npm start`
+- Enter a cargo (quantities per item type), a route (origin, stop, destination among Brazilian capitals), and an optional partial unload at the stop.
+- The app computes the weight per leg, allocates trucks (small, medium, large) to carry it, and calculates the cost per leg and the total.
+- Saved transports can be listed, removed, and exported to CSV.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## Stack
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+- React 18 + TypeScript
+- Vite 7 (build tooling)
+- Tailwind CSS
+- React Router
+- Recharts (charts)
+- lucide-react (icons)
 
-### `npm test`
+## Running locally
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+```bash
+npm ci
+npm run dev      # dev server
+npm run build    # type-check + production build to dist/
+npm run preview  # serve the production build
+```
 
-### `npm run build`
+## Security
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+The app is a fully client-side static site (no backend, no API, no runtime network calls beyond Google Fonts), so the attack surface is small. The hardening covers the build supply chain, the hosting headers, and input robustness.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+- **Reproducible builds.** `package-lock.json` is committed and the Netlify build runs `npm ci`, which installs exactly the locked versions (with integrity hashes) and fails if the lockfile drifts from `package.json`. Dependabot opens weekly dependency PRs so upgrades are reviewed instead of being pulled in silently at deploy time. The toolchain runs on Vite 7, with `npm audit` clean.
+- **Security headers.** `netlify.toml` sets a Content-Security-Policy (`default-src 'self'`, with Google Fonts allowlisted), `X-Frame-Options: DENY`, `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, HSTS, and a restrictive `Permissions-Policy`.
+- **Input robustness.** Cargo quantities are capped in the UI, and the truck-allocation routine guards against non-finite and absurdly large weights (computed arithmetically instead of looping), so a crafted value cannot freeze the tab.
+- **CSV export hardening.** Exported CSV cells are quoted, internal quotes are escaped, and formula prefixes (`= + - @`) are neutralised to prevent CSV injection when the file is opened in a spreadsheet.
+- **No secrets, no XSS sinks.** There are no environment variables or API keys in the code; rendering is entirely through React's escaped JSX (no `dangerouslySetInnerHTML`). `.gitignore` covers every `.env` variant.
