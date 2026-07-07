@@ -1,0 +1,9 @@
+# DELY-002: atualizações de dependência chegam como PRs revisáveis em vez de
+# entrarem silenciosamente a cada build da Netlify.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
